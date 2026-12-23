@@ -354,6 +354,14 @@ def health() -> dict[str, Any]:
     }
 
 
+_NOT_FOUND_MSG = (
+    "No encontré esto en las fuentes oficiales que tengo cargadas. "
+    "Solo respondo con normativa verificable y con su cita; no invento. "
+    "Puedes reformular la pregunta o, si tienes el documento oficial, "
+    "agregarlo en la sección Documentos."
+)
+
+
 @app.post("/api/ask")
 def ask(req: AskRequest, request: Request) -> JSONResponse:
     q = (req.question or "").strip()
@@ -361,6 +369,18 @@ def ask(req: AskRequest, request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="Pregunta vacía.")
     data = _ask_vertex(q, req.session, req.user_id)
     shaped = _shape_answer(data)
+    # Hay respuesta fundamentada solo si Vertex devolvió fuentes y no saltó la respuesta.
+    grounded = bool(shaped.get("references")) and not shaped.get("skippedReasons")
+    shaped["found"] = grounded
+    if not grounded:
+        # Mensaje limpio de "no encontró": sin el texto crudo de Vertex ni razones técnicas.
+        shaped["answerText"] = _NOT_FOUND_MSG
+        shaped["citations"] = []
+        shaped["references"] = []
+        shaped["skippedReasons"] = []
+        # Si la pregunta es sobre Unergy (no es normativa), redirige a la página de contacto.
+        if "unergy" in q.lower():
+            shaped["contactHint"] = True
     _log_usage(request, q, shaped)
     return JSONResponse(shaped)
 
@@ -502,7 +522,10 @@ def _log_usage(request: Request, question: str, shaped: dict[str, Any]) -> None:
     """Registra cada consulta (append JSONL) para el panel de uso."""
     try:
         os.makedirs(os.path.dirname(USAGE_LOG), exist_ok=True)
-        answered = bool((shaped.get("answerText") or "").strip()) and not shaped.get("skippedReasons")
+        found = shaped.get("found")
+        if found is None:
+            found = bool((shaped.get("answerText") or "").strip()) and not shaped.get("skippedReasons")
+        answered = bool(found)
         rec = {
             "ts": time.time(),
             "ip": (request.client.host if request and request.client else ""),

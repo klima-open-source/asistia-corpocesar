@@ -70,6 +70,9 @@
   .related{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
   .related .q{font-size:12px;color:var(--muted);width:100%;font-weight:700}
   .notfound{color:var(--warn);font-weight:900}
+  .answer-nf{border-left:3px solid var(--warn);padding-left:12px}
+  .gotocontact{color:var(--lime);font-weight:900;text-decoration:none}
+  .gotocontact:hover{text-decoration:underline}
   .composer{border-top:1px solid var(--line);padding:16px 20px;background:var(--eggplant)}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;max-width:880px;margin-inline:auto}
   .chip{font-size:12.5px;color:var(--ink);background:var(--chip);border:1px solid var(--line);
@@ -264,10 +267,19 @@ function addBot(data){
   const m = document.createElement('div'); m.className='msg bot';
   let inner = `<div class="role">AsistIA</div><div class="bubble">`;
 
-  const skipped = (data.skippedReasons||[]).length>0;
-  if((!data.answerText || data.answerText.trim()==='') || skipped){
-    inner += `<div class="notfound">No lo encuentro en las fuentes cargadas.</div>`;
-    if(skipped) inner += `<div class="foot" style="text-align:left">(${esc(data.skippedReasons.join(', '))})</div>`;
+  const reasons = data.skippedReasons||[];
+  const isError = reasons.some(r => /^error/i.test(r));
+  const notFound = !isError && (data.found===false || !data.answerText || data.answerText.trim()==='' || reasons.length>0);
+  if(isError){
+    inner += `<div class="notfound">${esc(reasons.join(', '))}</div>`;
+  } else if(notFound){
+    const msg = (data.answerText && data.answerText.trim())
+      ? mdFormat(cleanLatex(esc(data.answerText)))
+      : 'No lo encuentro en las fuentes oficiales cargadas. Solo respondo con normativa verificable; no invento.';
+    inner += `<div class="answer answer-nf">${msg}</div>`;
+    if(data.contactHint){
+      inner += `<div class="foot" style="text-align:left;margin-top:10px"><a class="gotocontact" href="/contacto">Ver datos de contacto de Unergy →</a></div>`;
+    }
   } else {
     inner += `<div class="answer">${renderAnswer(data)}</div>`;
   }
