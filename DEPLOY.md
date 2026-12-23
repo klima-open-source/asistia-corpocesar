@@ -83,18 +83,17 @@ hostname -I            # o, en GCP:  curl -H "Metadata-Flavor: Google" \
                        #   http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/ip
 ```
 
-## 6. Firewall de la VPC — abrir 8137 solo a NPM
+## 6. Firewall de la VPC
 
-El puerto `8137` NO debe quedar abierto a Internet. Permite el ingreso **solo** desde
-la instancia de NPM. En GCP (ajusta nombres/tags a tu entorno):
+**No hace falta crear reglas.** La VPC ya tiene `default-allow-internal`
+(y `dev-default-allow-custom`) que permiten todo el tráfico interno dentro de
+`10.128.0.0/9`, así que la instancia de NPM alcanza el `8137` de la instancia de la
+app por IP interna sin regla nueva. Además `8137` no aparece en ninguna regla pública
+(`0.0.0.0/0`), de modo que aunque la instancia tenga IP pública, Internet no llega al
+`8137`: solo se entra por NPM/HTTPS.
 
-```bash
-gcloud compute firewall-rules create allow-asistia-8137-from-npm \
-  --project=unergy-gcp-microservices --direction=INGRESS --action=ALLOW \
-  --rules=tcp:8137 \
-  --source-ranges=<IP-interna-de-la-instancia-NPM>/32 \
-  --target-tags=<tag-de-la-instancia-de-la-app>
-```
+> Nota: por `default-allow-internal`, cualquier instancia de la intranet puede
+> alcanzar el `8137` (no solo NPM). Para un demo en intranet de confianza es aceptable.
 
 ## 7. Nginx Proxy Manager — Proxy Host
 
