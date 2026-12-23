@@ -3,23 +3,26 @@
 Publica la herramienta en `https://asistia.unergy.io` con esta cadena:
 
 ```
-Internet ──▶ Cloudflare (DNS) ──▶ instancia Nginx Proxy Manager (TLS)
-          ──▶ (IP interna de la intranet) ──▶ instancia de la app :8137 ──▶ contenedor
+Internet ──▶ Cloudflare (DNS) ──▶ Nginx Proxy Manager en AWS (TLS)
+          ──VPN──▶ servidor local :8137 ──▶ contenedor
 ```
 
-NPM corre en **otra instancia** de la intranet; reenvía el tráfico a las instancias
-backend por su **IP interna**. Esta app vive en una de esas instancias backend: el
-contenedor publica el puerto `8137` en la instancia y NPM apunta a
-`http://<IP-interna-de-la-instancia-de-la-app>:8137`. HTTPS lo termina NPM; el puerto
-`8137` se protege con firewall de la VPC para que **solo** la instancia de NPM lo alcance.
+NPM corre en un servidor de **AWS** y termina HTTPS. El backend es un **servidor
+local** al que NPM llega por la **VPN**: NPM reenvía a `http://<IP-VPN-del-servidor-local>:8137`.
+El contenedor publica el `8137` en el servidor local (escucha en `0.0.0.0`, incluida la
+interfaz de la VPN), así que basta con que la VPN esté arriba y el `8137` no esté
+bloqueado en el servidor local.
 
 ---
 
-## 1. Requisitos en el servidor
+## 1. Requisitos
 
-- Docker + Docker Compose v2.
-- Nginx Proxy Manager corriendo en Docker (ya lo tienes).
+- En el **servidor local** (backend): Docker + Docker Compose v2, y la VPN conectada.
+- **Nginx Proxy Manager** ya corriendo en el servidor de **AWS**, con acceso a la VPN
+  para alcanzar el servidor local.
 - La llave de la cuenta de servicio de GCP (ver §3).
+
+Los pasos §2–§5 se hacen en el **servidor local**; §7 en **NPM (AWS)**; §8 en Cloudflare.
 
 ## 2. Clonar
 
@@ -68,34 +71,41 @@ ADMIN_TOKEN=<openssl rand -hex 24>
 `GOOGLE_APPLICATION_CREDENTIALS` lo fija el `docker-compose.yml` hacia la llave montada;
 no hace falta tocarlo.
 
-## 5. Levantar el contenedor en la instancia de la app
+## 5. Levantar el contenedor en el servidor local
 
 ```bash
 docker compose up -d --build
 docker compose logs -f asistia     # debe arrancar en el puerto 8137
 ```
 
-El contenedor publica `8137` en la instancia. Anota la **IP interna** de esta instancia
-(la que ve NPM en la intranet):
+El contenedor publica `8137` en todas las interfaces del servidor (incluida la de la
+VPN). Anota la **IP de la VPN** del servidor (la que ve NPM desde AWS):
 
 ```bash
-hostname -I            # o, en GCP:  curl -H "Metadata-Flavor: Google" \
-                       #   http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/ip
+ip -4 addr show | grep -E 'inet .*(tun|wg|tap|ppp)'   # interfaz de la VPN, p. ej. 10.8.0.12
 ```
 
-## 6. Firewall de la VPC
+## 6. Acceso desde NPM por la VPN
 
-**No hace falta crear reglas.** La VPC ya tiene `default-allow-internal`
-(y `dev-default-allow-custom`) que permiten todo el tráfico interno dentro de
-`10.128.0.0/9`, así que la instancia de NPM alcanza el `8137` de la instancia de la
-app por IP interna sin regla nueva. Además `8137` no aparece en ninguna regla pública
-(`0.0.0.0/0`), de modo que aunque la instancia tenga IP pública, Internet no llega al
-`8137`: solo se entra por NPM/HTTPS.
+NPM (AWS) alcanza el servidor local por la VPN; no hay IP pública de por medio para el
+backend. Asegura que:
 
-> Nota: por `default-allow-internal`, cualquier instancia de la intranet puede
-> alcanzar el `8137` (no solo NPM). Para un demo en intranet de confianza es aceptable.
+- La **VPN esté arriba** en el servidor local (si se cae, el sitio deja de responder).
+- El **`8137` no esté bloqueado** en el firewall del servidor local para la red de la VPN.
+  Con `ufw`, permítelo solo desde la subred de la VPN (ajusta la subred):
+  ```bash
+  sudo ufw allow from 10.8.0.0/24 to any port 8137 proto tcp
+  ```
+- **No** abras el `8137` a Internet (no hagas port-forward en el router): el único
+  camino público debe ser Cloudflare → NPM → VPN.
 
-## 7. Nginx Proxy Manager — Proxy Host
+Prueba desde el propio servidor de NPM en AWS:
+
+```bash
+curl -I http://<IP-VPN-del-servidor-local>:8137/      # 200 OK
+```
+
+## 7. Nginx Proxy Manager (AWS) — Proxy Host
 
 En la UI de NPM → **Hosts → Proxy Hosts → Add Proxy Host**:
 
@@ -103,7 +113,7 @@ En la UI de NPM → **Hosts → Proxy Hosts → Add Proxy Host**:
 |---|---|
 | Domain Names | `asistia.unergy.io` |
 | Scheme | `http` |
-| Forward Hostname / IP | `<IP-interna-de-la-instancia-de-la-app>` |
+| Forward Hostname / IP | `<IP-VPN-del-servidor-local>`  (p. ej. `10.8.0.12`) |
 | Forward Port | `8137` |
 | Block Common Exploits | ✓ |
 | Websockets Support | ✓ |
@@ -111,13 +121,16 @@ En la UI de NPM → **Hosts → Proxy Hosts → Add Proxy Host**:
 Pestaña **SSL** → *Request a new SSL Certificate* (Let's Encrypt) →
 ✓ *Force SSL*, ✓ *HTTP/2 Support* → acepta los términos → **Save**.
 
+> El certificado lo emite NPM en AWS (validación HTTP por el puerto 80 público de NPM);
+> no depende del backend, así que funciona aunque el servidor local aún no esté listo.
+
 ## 8. Cloudflare — DNS
 
 En el panel de Cloudflare del dominio `unergy.io` → **DNS → Add record**:
 
 | Tipo | Nombre | Contenido | Proxy |
 |---|---|---|---|
-| `A` | `asistia` | IP pública de la instancia de NPM | 🔘 **DNS only** (gris) al emitir el cert |
+| `A` | `asistia` | IP pública del servidor de NPM en AWS | 🔘 **DNS only** (gris) al emitir el cert |
 
 1. Crea el registro en **DNS only** (nube gris) para que Let's Encrypt (§7) valide por HTTP.
 2. Una vez emitido el certificado y funcionando `https://asistia.unergy.io`, puedes
