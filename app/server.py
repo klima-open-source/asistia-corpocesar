@@ -631,6 +631,44 @@ def api_stats(x_admin_token: str = Header(default="")) -> JSONResponse:
     return JSONResponse(_compute_stats())
 
 
+@app.get("/api/stats/user")
+def api_stats_user(user_id: str = Query(default=""),
+                   x_admin_token: str = Header(default="")) -> JSONResponse:
+    """Todas las preguntas de un usuario (id de navegador; '' = sin identificar)."""
+    _require_admin(x_admin_token)
+    uid = _clean_uid(user_id)
+    rows: list[dict[str, Any]] = []
+    if os.path.isfile(USAGE_LOG):
+        with open(USAGE_LOG, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                if (r.get("user_id") or "") == uid:
+                    rows.append(r)
+    nombre = ""
+    nm_ts = -1.0
+    for r in rows:
+        nm = (r.get("user_name") or "").strip()
+        ts = r.get("ts", 0)
+        if nm and ts >= nm_ts:
+            nombre, nm_ts = nm, ts
+    respondidas = sum(1 for r in rows if r.get("answered"))
+    preguntas = [
+        {"ts": r.get("ts", 0), "fecha": _local_date(r.get("ts", 0)),
+         "q": r.get("q", ""), "answered": r.get("answered", False)}
+        for r in rows[::-1]
+    ]
+    return JSONResponse({
+        "user_id": uid, "nombre": nombre, "total": len(rows),
+        "respondidas": respondidas, "preguntas": preguntas,
+    })
+
+
 class AddByUrl(BaseModel):
     url: str
     titulo: str
