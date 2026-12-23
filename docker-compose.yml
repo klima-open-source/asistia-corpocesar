@@ -1,14 +1,16 @@
-# AsistIA CORPOCESAR — despliegue detrás de Nginx Proxy Manager.
+# AsistIA CORPOCESAR — despliegue en una instancia de la intranet.
 #
-# El contenedor NO publica puertos a Internet: solo es accesible dentro de la red
-# de Docker de NPM. En NPM creas un Proxy Host que reenvía asistia.unergy.io a
-# http://asistia-corpocesar:8137 (ver DEPLOY.md).
+# Topología:  Internet ▶ Cloudflare (DNS) ▶ instancia de Nginx Proxy Manager (TLS)
+#             ▶ (por IP interna de la intranet) ▶ ESTA instancia:8137 ▶ contenedor
+#
+# NPM corre en OTRA instancia, así que el contenedor PUBLICA el puerto 8137 en la
+# instancia; en NPM el Proxy Host reenvía a http://<IP-interna-de-esta-instancia>:8137.
+# El puerto 8137 debe quedar accesible SOLO desde la instancia de NPM (regla de
+# firewall de la VPC); no lo abras a Internet. Ver DEPLOY.md.
 #
 # Antes de levantar:
 #   1) cp app/.env.example app/.env   y rellena ADMIN_PASSWORD / ADMIN_TOKEN.
 #   2) Coloca la llave de la cuenta de servicio en app/secrets/asistia-sa-key.json
-#   3) Averigua el nombre de la red de NPM:  docker network ls   (p. ej. npm_default)
-#      y expórtalo:  export NPM_NETWORK=npm_default   (o ponlo en un .env junto a este archivo)
 #
 #   docker compose up -d --build
 
@@ -31,18 +33,12 @@ services:
       - asistia-data:/app/data
       # PDFs de RUT / cámara subidos desde /admin.
       - asistia-docs:/app/static/docs
-    expose:
-      - "8137"
-    networks:
-      - npm
+    ports:
+      # Publica 8137 en la instancia para que NPM lo alcance por la IP interna.
+      # Protégelo con firewall de la VPC (solo desde la instancia de NPM).
+      # Para forzar que escuche solo en la IP interna:  BIND_ADDR=10.x.x.x docker compose up -d
+      - "${BIND_ADDR:-0.0.0.0}:8137:8137"
 
 volumes:
   asistia-data:
   asistia-docs:
-
-networks:
-  npm:
-    external: true
-    # Nombre real de la red donde corre Nginx Proxy Manager.
-    # Cámbialo o exporta NPM_NETWORK.  Descúbrelo con: docker network ls
-    name: ${NPM_NETWORK:-npm_default}

@@ -3,11 +3,15 @@
 Publica la herramienta en `https://asistia.unergy.io` con esta cadena:
 
 ```
-Internet ──▶ Cloudflare (DNS) ──▶ Nginx Proxy Manager (TLS) ──▶ contenedor asistia-corpocesar:8137
+Internet ──▶ Cloudflare (DNS) ──▶ instancia Nginx Proxy Manager (TLS)
+          ──▶ (IP interna de la intranet) ──▶ instancia de la app :8137 ──▶ contenedor
 ```
 
-El contenedor **no** expone puertos a Internet: solo es accesible dentro de la red
-de Docker de NPM. Todo el tráfico entra por NPM, que termina HTTPS.
+NPM corre en **otra instancia** de la intranet; reenvía el tráfico a las instancias
+backend por su **IP interna**. Esta app vive en una de esas instancias backend: el
+contenedor publica el puerto `8137` en la instancia y NPM apunta a
+`http://<IP-interna-de-la-instancia-de-la-app>:8137`. HTTPS lo termina NPM; el puerto
+`8137` se protege con firewall de la VPC para que **solo** la instancia de NPM lo alcance.
 
 ---
 
@@ -64,20 +68,35 @@ ADMIN_TOKEN=<openssl rand -hex 24>
 `GOOGLE_APPLICATION_CREDENTIALS` lo fija el `docker-compose.yml` hacia la llave montada;
 no hace falta tocarlo.
 
-## 5. Levantar el contenedor en la red de NPM
-
-Averigua el nombre de la red donde corre Nginx Proxy Manager:
+## 5. Levantar el contenedor en la instancia de la app
 
 ```bash
-docker network ls          # busca la red de NPM, p. ej. npm_default o nginxproxymanager_default
-export NPM_NETWORK=npm_default
 docker compose up -d --build
 docker compose logs -f asistia     # debe arrancar en el puerto 8137
 ```
 
-El contenedor queda en la red de NPM como `asistia-corpocesar`.
+El contenedor publica `8137` en la instancia. Anota la **IP interna** de esta instancia
+(la que ve NPM en la intranet):
 
-## 6. Nginx Proxy Manager — Proxy Host
+```bash
+hostname -I            # o, en GCP:  curl -H "Metadata-Flavor: Google" \
+                       #   http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/ip
+```
+
+## 6. Firewall de la VPC — abrir 8137 solo a NPM
+
+El puerto `8137` NO debe quedar abierto a Internet. Permite el ingreso **solo** desde
+la instancia de NPM. En GCP (ajusta nombres/tags a tu entorno):
+
+```bash
+gcloud compute firewall-rules create allow-asistia-8137-from-npm \
+  --project=unergy-gcp-microservices --direction=INGRESS --action=ALLOW \
+  --rules=tcp:8137 \
+  --source-ranges=<IP-interna-de-la-instancia-NPM>/32 \
+  --target-tags=<tag-de-la-instancia-de-la-app>
+```
+
+## 7. Nginx Proxy Manager — Proxy Host
 
 En la UI de NPM → **Hosts → Proxy Hosts → Add Proxy Host**:
 
@@ -85,7 +104,7 @@ En la UI de NPM → **Hosts → Proxy Hosts → Add Proxy Host**:
 |---|---|
 | Domain Names | `asistia.unergy.io` |
 | Scheme | `http` |
-| Forward Hostname / IP | `asistia-corpocesar` |
+| Forward Hostname / IP | `<IP-interna-de-la-instancia-de-la-app>` |
 | Forward Port | `8137` |
 | Block Common Exploits | ✓ |
 | Websockets Support | ✓ |
@@ -93,23 +112,19 @@ En la UI de NPM → **Hosts → Proxy Hosts → Add Proxy Host**:
 Pestaña **SSL** → *Request a new SSL Certificate* (Let's Encrypt) →
 ✓ *Force SSL*, ✓ *HTTP/2 Support* → acepta los términos → **Save**.
 
-> NPM y el contenedor deben compartir la red de Docker (§5). Si NPM corre en otra
-> máquina, publica el puerto en el `docker-compose.yml` (`ports: ["127.0.0.1:8137:8137"]`)
-> y en NPM usa `Forward Hostname = <IP del servidor>`.
-
-## 7. Cloudflare — DNS
+## 8. Cloudflare — DNS
 
 En el panel de Cloudflare del dominio `unergy.io` → **DNS → Add record**:
 
 | Tipo | Nombre | Contenido | Proxy |
 |---|---|---|---|
-| `A` | `asistia` | IP pública del servidor de NPM | 🔘 **DNS only** (gris) al emitir el cert |
+| `A` | `asistia` | IP pública de la instancia de NPM | 🔘 **DNS only** (gris) al emitir el cert |
 
-1. Crea el registro en **DNS only** (nube gris) para que Let's Encrypt (§6) valide por HTTP.
+1. Crea el registro en **DNS only** (nube gris) para que Let's Encrypt (§7) valide por HTTP.
 2. Una vez emitido el certificado y funcionando `https://asistia.unergy.io`, puedes
    activar el proxy de Cloudflare (nube naranja) y poner **SSL/TLS → Full (strict)**.
 
-## 8. Verificar
+## 9. Verificar
 
 ```bash
 curl -I https://asistia.unergy.io          # 200 OK
@@ -120,7 +135,7 @@ curl -I https://asistia.unergy.io          # 200 OK
 - Enviar datos a Unergy: `https://asistia.unergy.io/contacto`
 - Administración (métricas + datos de contacto): `https://asistia.unergy.io/admin`
 
-## 9. Actualizar
+## 10. Actualizar
 
 ```bash
 git pull
@@ -130,7 +145,7 @@ docker compose up -d --build
 Los datos en vivo (métricas de uso, datos de contacto, PDFs de RUT/cámara) viven en
 volúmenes de Docker (`asistia-data`, `asistia-docs`) y sobreviven a los `rebuild`.
 
-## 10. Costos / apagar
+## 11. Costos / apagar
 
 El motor de Vertex AI Search (Enterprise + LLM) es facturable mientras esté activo.
 Al terminar el demo, usa `scripts/teardown.sh` para desmontar los recursos de GCP y
