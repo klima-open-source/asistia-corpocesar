@@ -199,6 +199,7 @@ class AskRequest(BaseModel):
     question: str
     session: str | None = None  # resource name para continuar conversación
     user_id: str | None = None  # para ver documentos públicos + los propios
+    user_name: str | None = None  # nombre opcional autodeclarado (panel de uso)
 
 
 # --------------------------------------------------------------------------- #
@@ -381,7 +382,7 @@ def ask(req: AskRequest, request: Request) -> JSONResponse:
         # Si la pregunta es sobre Unergy (no es normativa), redirige a la página de contacto.
         if "unergy" in q.lower():
             shaped["contactHint"] = True
-    _log_usage(request, q, shaped)
+    _log_usage(request, q, shaped, req.user_id, req.user_name)
     return JSONResponse(shaped)
 
 
@@ -518,7 +519,8 @@ def _add_document(doc_id: str, titulo: str, entidad: str, categoria: str,
     return _import_inline(doc)
 
 
-def _log_usage(request: Request, question: str, shaped: dict[str, Any]) -> None:
+def _log_usage(request: Request, question: str, shaped: dict[str, Any],
+               user_id: str | None = None, user_name: str | None = None) -> None:
     """Registra cada consulta (append JSONL) para el panel de uso."""
     try:
         os.makedirs(os.path.dirname(USAGE_LOG), exist_ok=True)
@@ -530,6 +532,8 @@ def _log_usage(request: Request, question: str, shaped: dict[str, Any]) -> None:
             "ts": time.time(),
             "ip": (request.client.host if request and request.client else ""),
             "session": shaped.get("session", ""),
+            "user_id": _clean_uid(user_id or ""),
+            "user_name": (user_name or "").strip()[:60],
             "q": question,
             "answered": answered,
             "n_refs": len(shaped.get("references", []) or []),
@@ -580,19 +584,44 @@ def _compute_stats() -> dict[str, Any]:
             sesiones.add(r["session"])
     recientes = [
         {"ts": r.get("ts", 0), "fecha": _local_date(r.get("ts", 0)),
-         "q": r.get("q", ""), "answered": r.get("answered", False)}
+         "q": r.get("q", ""), "answered": r.get("answered", False),
+         "user_id": r.get("user_id", ""), "nombre": r.get("user_name", "")}
         for r in rows[-60:][::-1]
     ]
     top = [{"q": q, "n": n} for q, n in Counter(
         r.get("q", "") for r in rows).most_common(10) if q]
     ultima = max((r.get("ts", 0) for r in rows), default=0)
+    # Agregación por usuario (id de navegador + nombre opcional autodeclarado).
+    usuarios: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        uid = (r.get("user_id") or "").strip()
+        key = uid or "__anon__"
+        u = usuarios.setdefault(
+            key, {"id": uid, "nombre": "", "total": 0, "respondidas": 0,
+                  "ultima": 0, "_nm_ts": -1})
+        u["total"] += 1
+        if r.get("answered"):
+            u["respondidas"] += 1
+        ts = r.get("ts", 0)
+        if ts > u["ultima"]:
+            u["ultima"] = ts
+        nm = (r.get("user_name") or "").strip()
+        if nm and ts >= u["_nm_ts"]:  # conserva el nombre más reciente
+            u["nombre"] = nm
+            u["_nm_ts"] = ts
+    usuarios_list = sorted(
+        usuarios.values(), key=lambda x: (-x["total"], -x["ultima"]))
+    for u in usuarios_list:
+        u.pop("_nm_ts", None)
+    identificados = sum(1 for u in usuarios_list if u["id"])
     return {
         "total": total, "hoy": hoy, "ultimos_7_dias": last7,
         "respondidas": answered, "no_encontradas": total - answered,
         "sesiones": len(sesiones),
+        "usuarios_total": identificados,
         "ultima_actividad": ultima,
         "por_dia": [{"fecha": k, "n": v} for k, v in por_dia.items()],
-        "recientes": recientes, "top": top,
+        "recientes": recientes, "top": top, "usuarios": usuarios_list,
     }
 
 

@@ -169,6 +169,8 @@ let currentSession = null;
 // Identidad ligera (sin login): compartida con la página /documentos.
 let USER_ID = localStorage.getItem('asistia_user_id');
 if(!USER_ID){ USER_ID = (crypto.randomUUID?crypto.randomUUID():'u'+Date.now()+Math.random().toString(36).slice(2)); localStorage.setItem('asistia_user_id', USER_ID); }
+// Nombre opcional autodeclarado (se escribe en /documentos, compartido por origen).
+function getUserName(){ return (localStorage.getItem('asistia_user_name')||'').trim(); }
 
 // Mapa uri -> {full_url,...} para el enlace "documento completo" en el visor.
 let DOC_MAP = {};
@@ -334,7 +336,7 @@ async function ask(){
   try{
     const res = await fetch('/api/ask', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question, session: currentSession, user_id: USER_ID})
+      body: JSON.stringify({question, session: currentSession, user_id: USER_ID, user_name: getUserName()})
     });
     rmTyping();
     if(!res.ok){
