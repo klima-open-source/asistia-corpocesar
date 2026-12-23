@@ -49,6 +49,7 @@ ALLOWED_DOMAINS = {
     "cancilleria.gov.co", "www.cancilleria.gov.co",
     "minambiente.gov.co", "www.minambiente.gov.co",
     "suin-juriscol.gov.co", "www.suin-juriscol.gov.co",
+    "ramajudicial.gov.co", "sidn.ramajudicial.gov.co",
 }
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppStore AsistIA-CORPOCESAR-demo/1.0"
