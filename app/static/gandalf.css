@@ -1,0 +1,69 @@
+/* ------------------------------------------------------------------ *
+ * gandalf.css — tokens del design system de Unergy (gandalf), tema claro,
+ * espejados en CSS vanilla para la app estática de AsistIA CORPOCESAR.
+ * Fuente: unergy/gandalf -> packages/gandalf/src/styles/tokens.css (@theme).
+ * ------------------------------------------------------------------ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  /* Tipografía */
+  --g-font:'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+           'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Superficies y texto (escala slate) */
+  --g-bg:#ffffff;
+  --g-surface:#f8fafc;        /* slate-50  */
+  --g-surface-2:#f1f5f9;      /* slate-100 */
+  --g-card:#ffffff;
+  --g-fg:#314158;             /* slate-700 — texto principal */
+  --g-fg-loud:#1d293d;        /* slate-800 — títulos/negritas */
+  --g-fg-quiet:#45556c;       /* slate-600 */
+  --g-muted:#62748e;          /* slate-500 — texto apagado */
+  --g-muted-2:#90a1b9;        /* slate-400 */
+  --g-border:#e2e8f0;         /* slate-200 */
+  --g-border-loud:#cad5e2;    /* slate-300 */
+
+  /* Marca (primary) — berenjena Unergy */
+  --g-brand:#2C2039;
+  --g-brand-fg:#ffffff;
+  --g-brand-quiet:#6b6b98;
+  --g-brand-tint:#e8e8ff;     /* sidebar-primary */
+
+  /* Colores semánticos (acción/info/éxito/alerta/error) */
+  --g-action:#155dfc;         --g-action-bold:#1447e6;   --g-action-muted:#dbeafe;   /* blue  */
+  --g-info:#9810fa;           --g-info-bold:#8200db;     --g-info-muted:#f3e8ff;     /* purple */
+  --g-success:#00a63e;        --g-success-bold:#008236;  --g-success-muted:#d0fae5;  /* emerald */
+  --g-warning:#e17100;        --g-warning-bold:#bb4d00;  --g-warning-muted:#fef3c6;  /* amber */
+  --g-danger:#e7000b;         --g-danger-bold:#c10007;   --g-danger-muted:#ffe2e2;   /* red */
+
+  --g-ring:#c27aff;           /* foco — purple-400 */
+
+  /* Radios (Figma Corner) y elevación (Figma Elevation) */
+  --g-radius-sm:4px; --g-radius-md:6px; --g-radius-lg:8px; --g-radius-xl:12px;
+  --g-shadow-sm:0 1px 2px rgba(17,20,24,.06);
+  --g-shadow:0 2px 4px -1px rgba(17,20,24,.08), 0 4px 6px -1px rgba(17,20,24,.05);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--g-font);
+  color:var(--g-fg);
+  background:var(--g-surface);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--g-info-muted);color:var(--g-info-bold)}
+
+/* Foco accesible consistente (gandalf: ring purple) */
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{
+  outline:2px solid var(--g-ring);
+  outline-offset:2px;
+  border-radius:var(--g-radius-md);
+}
+
+/* Scrollbar sobria */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--g-border-loud);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--g-muted-2)}
+::-webkit-scrollbar-track{background:transparent}
