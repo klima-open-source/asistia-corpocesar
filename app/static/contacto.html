@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AsistIA CORPOCESAR · Enviar a Unergy</title>
+<link rel="icon" href="/static/favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --eggplant:#2C2039; --eggplant-2:#241a30; --eggplant-3:#201729;
+    --violet:#915BD8; --violet-soft:#a97ce0; --lime:#F6FF72;
+    --panel:#372a47; --panel2:#3f3052; --line:#4b3a60;
+    --ink:#FDFAF7; --muted:#b9a9cf; --chip:#30233f; --ok:#7ee787; --err:#ff9a9a; --warn:#ffd36b;
+  }
+  *{box-sizing:border-box} html,body{margin:0;min-height:100%}
+  body{font-family:Lato,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--eggplant-2);color:var(--ink)}
+  header{display:flex;align-items:center;gap:16px;padding:12px 22px;background:var(--eggplant);border-bottom:1px solid var(--line);position:relative}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--violet) 0%,var(--violet) 55%,var(--lime) 100%);opacity:.85}
+  header .brand{display:flex;align-items:center;gap:14px}
+  header .brand img{height:30px;display:block}
+  header .sep{width:1px;height:30px;background:var(--line)}
+  header h1{font-size:16px;margin:0;font-weight:900}
+  header .sub{font-size:12px;color:var(--muted);margin-top:1px}
+  header a.back{margin-left:auto;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700}
+  header a.back:hover{border-color:var(--lime);color:var(--lime)}
+  .page{max-width:760px;margin:0 auto;padding:24px 22px 60px}
+  .intro{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:4px;text-align:center}
+  .intro b{color:var(--ink)}
+  /* Acción principal única */
+  .hero{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:16px;padding:26px 22px;margin:18px 0 6px;text-align:center}
+  .hero .q{font-size:19px;font-weight:900;margin-bottom:18px;line-height:1.35}
+  .hero .btn{display:inline-block;background:var(--lime);color:var(--eggplant);font-weight:900;font-size:17px;text-decoration:none;border-radius:12px;padding:15px 30px}
+  .hero .btn:hover{filter:brightness(1.06)}
+  .hero .hint{font-size:13px;color:var(--muted);margin-top:13px;line-height:1.5}
+  .hero .copy-line{font-size:13.5px;color:var(--ink);margin-top:16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .hero .copy-line b{color:var(--lime)}
+  .hero.pending .q{color:var(--warn)}
+  details.more{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 16px}
+  details.more > summary{cursor:pointer;padding:15px 2px;font-weight:700;font-size:14px;color:var(--violet-soft);list-style:none}
+  details.more > summary::-webkit-details-marker{display:none}
+  details.more > summary::before{content:"▸  ";color:var(--muted)}
+  details.more[open] > summary::before{content:"▾  "}
+  .sec{margin-top:4px;padding-bottom:10px}
+  .sec > h2{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:900;margin:0 0 10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+  .field{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+  .field:last-child{border-bottom:0}
+  .field .fl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;width:150px;flex-shrink:0}
+  .field .fv{font-size:16px;font-weight:700;letter-spacing:.2px;min-width:0;word-break:break-all;flex:1}
+  .field .fa{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .field.pending .fv{color:var(--warn);font-weight:700}
+  .field .warnpill{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:var(--eggplant);background:var(--warn);border-radius:999px;padding:3px 9px}
+  button.copy,a.act{font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:8px 13px;white-space:nowrap;background:transparent;cursor:pointer;font-family:inherit;color:var(--ink)}
+  button.copy{color:var(--eggplant);background:var(--lime);border-color:var(--lime)}
+  button.copy:hover{filter:brightness(1.06)} button.copy.done{background:var(--ok);border-color:var(--ok)}
+  a.act{color:var(--violet-soft)} a.act:hover{border-color:var(--lime);color:var(--lime)}
+  .subfield{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .docrow{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .docrow:last-child{border-bottom:0}
+  .docrow .dn{font-weight:700;font-size:14px;flex:1}
+  .docrow .pend{font-size:12.5px;color:var(--muted);font-style:italic}
+  .loading,.errbox{color:var(--muted);padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .errbox{color:var(--err);border-color:var(--err)}
+  .foot{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="/static/unergy-logo.svg" alt="Unergy" />
+    <div class="sep"></div>
+    <div><h1>Enviar información a Unergy</h1>
+      <div class="sub">Datos de contacto y legales — copia con un clic, sin escribir a mano</div></div>
+  </div>
+  <a class="back" href="/">← Volver al asistente</a>
+</header>
+
+<div class="page">
+  <div class="intro">El correo se abre con la dirección correcta ya escrita. No tienes que escribirla a mano.</div>
+
+  <div id="content"><div class="loading">Cargando…</div></div>
+
+  <div class="foot">
+    Estos datos los administra Unergy y se mantienen siempre al día.
+  </div>
+</div>
+
+<script>
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function isPending(v){ return typeof v==='string' && v.trim().indexOf('⚠️ PENDIENTE')===0; }
+function attr(s){ return esc(s).replace(/'/g,'&#39;'); }
+
+// Una fila de dato con botón Copiar (+ opcional Escribir correo / Llamar)
+function fieldRow(label, value, opts){
+  opts = opts || {};
+  if(value==null || value==='' || isPending(value)){
+    return `<div class="field pending"><div class="fl">${esc(label)}</div>
+      <div class="fv">Pendiente por cargar</div>
+      <div class="fa"><span class="warnpill">por definir</span></div></div>`;
+  }
+  const acts = [`<button class="copy" data-copy="${attr(value)}">Copiar</button>`];
+  if(opts.email){
+    const subj = encodeURIComponent(opts.subject || 'CORPOCESAR');
+    acts.push(`<a class="act" href="mailto:${attr(value)}?subject=${subj}">✉ Escribir correo</a>`);
+  }
+  if(opts.phone){
+    acts.push(`<a class="act" href="tel:${attr(String(value).replace(/[^+\d]/g,''))}">Llamar</a>`);
+  }
+  const extra = opts.extra ? `<div class="subfield">${esc(opts.extra)}</div>` : '';
+  return `<div class="field"><div class="fl">${esc(label)}</div>
+    <div class="fv">${esc(value)}${extra}</div>
+    <div class="fa">${acts.join('')}</div></div>`;
+}
+
+function docRow(nombre, url, available){
+  if(available){
+    return `<div class="docrow"><div class="dn">${esc(nombre)}</div>
+      <a class="act" href="${attr(url)}" target="_blank" download>⬇ Descargar</a></div>`;
+  }
+  return `<div class="docrow"><div class="dn">${esc(nombre)}</div>
+    <span class="pend">Pendiente de cargar</span></div>`;
+}
+
+function render(d){
+  const ing = d.ingeniero_a_cargo || {};
+  const docs = d.docs || {}; const av = d.docs_available || {};
+  // 1) Acción principal única: escribir al correo correcto (licencias)
+  const lic = d.correo_licencias;
+  let hero;
+  if(lic && !isPending(lic)){
+    const subj = encodeURIComponent('CORPOCESAR — Información para Unergy');
+    hero = `<div class="hero">
+      <div class="q">¿Vas a enviarnos información o los resultados de un trámite?</div>
+      <a class="btn" href="mailto:${attr(lic)}?subject=${subj}">✉ Escribir a Unergy</a>
+      <div class="hint">Se abrirá tu programa de correo con nuestra dirección ya puesta.<br>Solo adjunta y envía.</div>
+      <div class="copy-line">¿Prefieres copiar el correo? <b>${esc(lic)}</b>
+        <button class="copy" data-copy="${attr(lic)}">Copiar</button></div>
+    </div>`;
+  } else {
+    hero = `<div class="hero pending"><div class="q">Correo de contacto pendiente por cargar</div>
+      <div class="hint">Unergy debe completar este dato.</div></div>`;
+  }
+
+  // 2) Todo lo demás, agrupado y plegado (no satura la primera vista)
+  let more = `<details class="more"><summary>Ver más datos de Unergy (facturación, ingeniero a cargo, datos legales y documentos)</summary>`;
+  more += `<div class="sec"><h2>Facturación</h2><div class="card">
+    ${fieldRow('Correo de facturación', d.correo_facturacion, {email:true, subject:'CORPOCESAR — Facturación'})}
+  </div></div>`;
+  more += `<div class="sec"><h2>¿Dudas de a quién dirigirte? Ingeniero a cargo</h2><div class="card">
+    ${fieldRow('Nombre', ing.nombre, {})}
+    ${fieldRow('Correo', ing.correo, {email:true, subject:'CORPOCESAR — Consulta'})}
+    ${fieldRow('Teléfono', ing.telefono, {phone:true})}
+  </div></div>`;
+  more += `<div class="sec"><h2>Datos para facturación (razón social, NIT…)</h2><div class="card">
+    ${fieldRow('Razón social', d.razon_social, {})}
+    ${fieldRow('NIT', d.nit, {})}
+    ${fieldRow('Dirección', d.direccion, {})}
+    ${fieldRow('Ciudad', d.ciudad, {})}
+    ${fieldRow('Teléfono', d.telefono_general, {phone:true})}
+  </div></div>`;
+  more += `<div class="sec"><h2>Documentos oficiales (confirma el RUT vigente antes de facturar)</h2><div class="card">
+    ${docRow('RUT', docs.rut, !!av.rut)}
+    ${docRow('Cámara de Comercio', docs.camara_comercio, !!av.camara_comercio)}
+  </div></div>`;
+  more += `</details>`;
+
+  const html = hero + more;
+
+  const box = document.getElementById('content');
+  box.innerHTML = html;
+  box.querySelectorAll('button.copy').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const val = b.getAttribute('data-copy');
+      try{ await navigator.clipboard.writeText(val); }
+      catch(e){ const t=document.createElement('textarea'); t.value=val; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(_){} t.remove(); }
+      const old = b.textContent; b.textContent='✓ copiado'; b.classList.add('done');
+      setTimeout(()=>{ b.textContent=old; b.classList.remove('done'); }, 1500);
+    });
+  });
+}
+
+fetch('/api/contacto').then(r=>r.json()).then(render).catch(e=>{
+  document.getElementById('content').innerHTML='<div class="errbox">No se pudieron cargar los datos: '+esc(e.message)+'</div>';
+});
+</script>
+</body>
+</html>

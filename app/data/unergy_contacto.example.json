@@ -1,0 +1,18 @@
+{
+  "razon_social": "Unergy Energía Digital SAS ESP",
+  "nit": "",
+  "direccion": "",
+  "ciudad": "",
+  "telefono_general": "",
+  "correo_licencias": "licencias@unergy.io",
+  "correo_facturacion": "",
+  "ingeniero_a_cargo": {
+    "nombre": "",
+    "correo": "",
+    "telefono": ""
+  },
+  "docs": {
+    "rut": "/static/docs/rut.pdf",
+    "camara_comercio": "/static/docs/camara_comercio.pdf"
+  }
+}

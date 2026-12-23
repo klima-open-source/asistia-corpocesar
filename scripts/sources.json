@@ -1,0 +1,112 @@
+[
+  {
+    "id": "decreto-1076-2015-pr001",
+    "titulo": "Decreto 1076 de 2015 (Único Ambiental) — Aprovechamiento forestal, arts. 2.2.1.1.1.1 a 2.2.1.1.7.2",
+    "entidad": "Presidencia de la República de Colombia",
+    "categoria": "nacional",
+    "url": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1076_2015_pr001.pdf",
+    "filename": "decreto-1076-2015-pr001.pdf",
+    "localpath": "nacional/decreto-1076-2015-pr001.pdf",
+    "full_url": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/decreto_1076_2015.htm"
+  },
+  {
+    "id": "decreto-1076-2015-pr002",
+    "titulo": "Decreto 1076 de 2015 (Único Ambiental) — Aprovechamiento forestal, arts. 2.2.1.1.7.3 a 2.2.1.1.9.3 (incluye árboles aislados y plazos)",
+    "entidad": "Presidencia de la República de Colombia",
+    "categoria": "nacional",
+    "url": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1076_2015_pr002.pdf",
+    "filename": "decreto-1076-2015-pr002.pdf",
+    "localpath": "nacional/decreto-1076-2015-pr002.pdf",
+    "full_url": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/decreto_1076_2015.htm"
+  },
+  {
+    "id": "decreto-1076-2015-pr003",
+    "titulo": "Decreto 1076 de 2015 (Único Ambiental) — Aprovechamiento forestal, arts. 2.2.1.1.9.4 a 2.2.1.1.15.1",
+    "entidad": "Presidencia de la República de Colombia",
+    "categoria": "nacional",
+    "url": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1076_2015_pr003.pdf",
+    "filename": "decreto-1076-2015-pr003.pdf",
+    "localpath": "nacional/decreto-1076-2015-pr003.pdf",
+    "full_url": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/decreto_1076_2015.htm"
+  },
+  {
+    "id": "ley-99-1993",
+    "titulo": "Ley 99 de 1993 — Crea el SINA y las Corporaciones Autónomas Regionales (funciones de las CAR)",
+    "entidad": "Congreso de la República de Colombia",
+    "categoria": "nacional",
+    "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=297",
+    "filename": "ley-99-1993.pdf",
+    "localpath": "nacional/ley-99-1993.pdf",
+    "full_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=297"
+  },
+  {
+    "id": "ley-1755-2015",
+    "titulo": "Ley 1755 de 2015 — Derecho fundamental de petición",
+    "entidad": "Congreso de la República de Colombia",
+    "categoria": "nacional",
+    "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=65334",
+    "filename": "ley-1755-2015.pdf",
+    "localpath": "nacional/ley-1755-2015.pdf",
+    "full_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=65334"
+  },
+  {
+    "id": "ley-1712-2014",
+    "titulo": "Ley 1712 de 2014 — Transparencia y acceso a la información pública",
+    "entidad": "Congreso de la República de Colombia",
+    "categoria": "nacional",
+    "url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=56882",
+    "filename": "ley-1712-2014.pdf",
+    "localpath": "nacional/ley-1712-2014.pdf",
+    "full_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=56882"
+  },
+  {
+    "id": "corpocesar-fun-aprovechamiento-forestal",
+    "titulo": "CORPOCESAR — Formulario Único Nacional de solicitud de aprovechamiento forestal y manejo de flora silvestre (documentos a anexar)",
+    "entidad": "CORPOCESAR",
+    "categoria": "corpocesar",
+    "url": "https://www.corpocesar.gov.co/documentos/4895/archivo",
+    "filename": "corpocesar-fun-aprovechamiento-forestal.pdf",
+    "localpath": "corpocesar/fun-aprovechamiento-forestal.pdf",
+    "full_url": "https://www.corpocesar.gov.co/atencion-ciudadania/tramites-ambientales/aprovechamiento-forestal"
+  },
+  {
+    "id": "veda-res-0316-1974",
+    "titulo": "Resolución INDERENA 0316 de 1974 — Veda de especies forestales maderables (pino colombiano, nogal, roble, comino, caparrapí, hojarasco, molinillo)",
+    "entidad": "INDERENA (hoy Ministerio de Ambiente)",
+    "categoria": "veda",
+    "url": "https://cvc.gov.co/sites/default/files/2018-10/Resolucion%20316%20de%201974-Mar-07.pdf",
+    "filename": "veda-res-0316-1974.pdf",
+    "localpath": "veda/veda-res-0316-1974.pdf",
+    "full_url": "https://cvc.gov.co/sites/default/files/2018-10/Resolucion%20316%20de%201974-Mar-07.pdf"
+  },
+  {
+    "id": "veda-res-0213-1977",
+    "titulo": "Resolución INDERENA 0213 de 1977 — Veda de flora silvestre (musgos, líquenes, lamas, quiches, orquídeas, parásitas y productos como capote y broza)",
+    "entidad": "INDERENA (hoy Ministerio de Ambiente)",
+    "categoria": "veda",
+    "url": "https://cvc.gov.co/sites/default/files/2018-10/Resolucion%20213%20de%201977-Feb-01.pdf",
+    "filename": "veda-res-0213-1977.pdf",
+    "localpath": "veda/veda-res-0213-1977.pdf",
+    "full_url": "https://cvc.gov.co/sites/default/files/2018-10/Resolucion%20213%20de%201977-Feb-01.pdf"
+  },
+  {
+    "id": "veda-res-1132-1975",
+    "titulo": "Resolución INDERENA 1132 de 1975 — Modifica la veda del pino colombiano de la Resolución 0316 de 1974",
+    "entidad": "INDERENA (hoy Ministerio de Ambiente)",
+    "categoria": "veda",
+    "url": "https://cvc.gov.co/sites/default/files/2018-10/Resolucion%201132%20de%201975-Sep-16.pdf",
+    "filename": "veda-res-1132-1975.pdf",
+    "localpath": "veda/veda-res-1132-1975.pdf",
+    "full_url": "https://cvc.gov.co/sites/default/files/2018-10/Resolucion%201132%20de%201975-Sep-16.pdf"
+  },
+  {
+    "id": "veda-compilacion-nacional",
+    "titulo": "Vedas nacionales de flora silvestre y productos forestales — cuadro de normas y especies vedadas vigentes (Dirección General de Ecosistemas, Minambiente)",
+    "entidad": "Ministerio de Ambiente — Dirección General de Ecosistemas",
+    "categoria": "veda",
+    "url": "https://cvc.gov.co/sites/default/files/2018-10/Vedas%20en%20Colombia.pdf",
+    "filename": "veda-compilacion-nacional.pdf",
+    "localpath": "veda/veda-compilacion-nacional.pdf",
+    "full_url": "https://cvc.gov.co/sites/default/files/2018-10/Vedas%20en%20Colombia.pdf"
+  }
+]

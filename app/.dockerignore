@@ -1,0 +1,17 @@
+# Nunca copiar al contexto de build (secretos / estado / basura)
+.env
+*.env
+!.env.example
+secrets/
+*service-account*.json
+*sa-key*.json
+*.pem
+*.key
+.venv/
+__pycache__/
+*.pyc
+*.log
+server.log
+data/usage.jsonl
+data/unergy_contacto.json
+static/docs/*.pdf
